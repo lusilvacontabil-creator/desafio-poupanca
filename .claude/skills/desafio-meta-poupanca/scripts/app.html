@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio dos quadradinhos</title>
+<style>
+  :root { --bg:#FAF7F2; --fg:#1F1F1F; --muted:#666; --line:#d9d3ca; --card:#fff; --ok:#2E7D5B;
+          --accent:#B4535A; --gold:#F5C518; --bad:#B3261E; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#ececec; --muted:#a3a3a3; --line:#3a3a3a; --card:#222326; --ok:#3FA97A;
+            --accent:#E08A90; --bad:#F2B8B5; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 760px; margin: 0 auto; padding: 18px 14px 48px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 1.7rem; }
+  h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  .lead { margin: 4px 0 0; color: var(--muted); }
+  .lead b { color: var(--fg); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .linha { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: end; }
+  .linha + .linha { margin-top: 10px; }
+  label { display: grid; gap: 2px; font-size: .8rem; color: var(--muted); }
+  label.check { display: flex; gap: 6px; align-items: center; font-size: .95rem; color: var(--fg); }
+  input, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; max-width: 100%; }
+  select { min-width: 200px; }
+  .num { width: 130px; }
+  button { font: inherit; cursor: pointer; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .perigo { color: var(--bad); }
+  .perigo-cheio { background: var(--bad); border-color: var(--bad); color: var(--bg); }
+  .caixa { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .caixa.alerta { border-color: var(--bad); }
+  .caixa p { margin: 0 0 8px; }
+  .nota { color: var(--muted); font-size: .82rem; margin: 6px 0 0; min-height: 1.2em; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .kpi b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kpi span { color: var(--muted); font-size: .82rem; }
+  .barra { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin-top: 8px; }
+  .barra > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+  .frente { color: var(--ok); } .atras { color: #b07a00; }
+  .grade { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin-top: 12px; }
+  .q { padding: 7px 0; font-size: clamp(.68rem, 2.5vw, .95rem); font-variant-numeric: tabular-nums; border-radius: 5px; background: var(--card); }
+  .q.on { background: var(--ok); border-color: var(--ok); color: #fff; text-decoration: line-through; }
+  .q.sorteado { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .fim { display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 5px; background: var(--gold); color: #7A1F1F; font-weight: 700; font-size: clamp(.6rem, 2.3vw, .9rem); padding: 4px; }
+  .meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; position: relative; margin-top: 8px; }
+  .mes { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: .7rem; color: var(--muted); }
+  .mes .b { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 0; }
+  .mes small { margin-top: 3px; }
+  .ref { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--muted); pointer-events: none; }
+  .legenda { font-size: .8rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  td.n, th.n { text-align: right; }
+  .lista { max-height: 360px; overflow: auto; }
+  footer { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Desafio dos quadradinhos</h1>
+    <p class="lead" id="frase"></p>
+  </header>
+
+  <section class="card">
+    <h2>Minhas metas</h2>
+    <div class="linha">
+      <label>Meta em uso <select id="seletor" aria-label="Meta em uso"></select></label>
+      <button class="principal" type="button" id="btnNova">+ Nova meta</button>
+    </div>
+    <div class="linha" id="acoesApagar">
+      <button type="button" id="btnZerar">Zerar esta meta</button>
+      <button class="perigo" type="button" id="btnApagar">Apagar esta meta</button>
+      <button class="perigo" type="button" id="btnTudo">Apagar tudo</button>
+    </div>
+
+    <form class="caixa" id="formMeta" hidden>
+      <p><b>Nova meta</b></p>
+      <div class="linha">
+        <label>Nome (opcional)<input type="text" id="fNome" maxlength="60" placeholder="Ex.: Viagem de férias"></label>
+        <label>Valor da meta (R$)<input class="num" type="number" id="fValor" min="10" max="500000" step="1" value="10000" required></label>
+        <label>Ano<input class="num" type="number" id="fAno" min="2024" max="2100" step="1" value="2027" required></label>
+      </div>
+      <div class="linha"><label class="check"><input type="checkbox" id="fExato"> Fechar exatamente no valor (o último quadradinho é ajustado)</label></div>
+      <p class="nota" id="previa" aria-live="polite"></p>
+      <div class="linha">
+        <button class="principal" type="submit">Criar meta</button>
+        <button type="button" id="btnCancelarMeta">Cancelar</button>
+      </div>
+    </form>
+
+    <div class="caixa alerta" id="confirmar" hidden>
+      <p id="confirmaTexto"></p>
+      <div class="linha">
+        <button class="perigo-cheio" type="button" id="btnSim">Sim, apagar</button>
+        <button type="button" id="btnNao">Cancelar</button>
+      </div>
+    </div>
+    <p class="nota" id="status" aria-live="polite"></p>
+  </section>
+
+  <div id="painel" style="display:grid; gap:14px">
+    <section class="kpis">
+      <div class="card kpi"><span>Já entrou</span><b id="kGuardado">—</b><div class="barra"><div id="kBarra"></div></div><span id="kPct"></span></div>
+      <div class="card kpi"><span>Falta</span><b id="kFalta">—</b><span id="kTotal"></span></div>
+      <div class="card kpi"><span>Quadradinhos riscados</span><b id="kRiscados">—</b><span id="kRestantes"></span></div>
+      <div class="card kpi"><span>Ritmo do ano</span><b id="kEsperado">—</b><span id="kRitmo"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Riscar quadradinhos</h2>
+      <p class="nota" style="margin-top:0">Guarde o valor e toque no quadradinho: ele entra com a data escolhida. Tocou errado? Toque de novo para desmarcar.</p>
+      <div class="linha">
+        <label>Data do depósito <input type="date" id="data" min="2020-01-01" max="2100-12-31"></label>
+        <button type="button" id="btnSortear">🎲 Sortear um quadradinho</button>
+      </div>
+      <p class="nota" id="sorteio" aria-live="polite"></p>
+      <div class="grade" id="grade" role="group" aria-label="Quadradinhos da meta"></div>
+    </section>
+
+    <section class="card">
+      <h2>Quanto entrou por mês</h2>
+      <div class="legenda" id="legendaMes"></div>
+      <div class="meses" id="meses" role="img"></div>
+    </section>
+
+    <section class="card">
+      <h2>O que entrou</h2>
+      <div class="lista">
+        <table>
+          <thead><tr><th>Data</th><th class="n">Quadradinho</th><th class="n">Valor</th></tr></thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Backup</h2>
+    <p class="nota" style="margin-top:0">O progresso fica salvo só neste aparelho e neste navegador. Baixe um backup de vez em quando; para passar para outro celular, restaure o arquivo lá.</p>
+    <div class="linha">
+      <button type="button" id="btnBackup">Baixar backup</button>
+      <label>Restaurar backup <input type="file" id="fRestaurar" accept="application/json,.json"></label>
+    </div>
+  </section>
+
+  <footer>Cada quadradinho vale o próprio número em reais. A tabela vai de 1 até o número em que a soma alcança a meta.</footer>
+</main>
+
+<script>
+const META_INICIAL = __META_INICIAL__;
+const CHAVE = 'desafio-quadradinhos-v1';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const $ = (id) => document.getElementById(id);
+const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const dataBR = (s) => { const [a, m, d] = String(s).split('-'); return `${d}/${m}/${a}`; };
+const hojeISO = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; };
+const tabela = (valor, exato) => {
+  const n = Math.ceil((Math.sqrt(8 * valor + 1) - 1) / 2);
+  const v = Array.from({ length: n }, (_, i) => i + 1);
+  if (exato) v[n - 1] = valor - (n - 1) * n / 2;
+  return v;
+};
+const soma = (a) => a.reduce((s, x) => s + x, 0);
+const nomePadrao = (valor, ano) => `Meta ${valor % 1000 === 0 ? (valor / 1000).toLocaleString('pt-BR') + ' mil' : brl(valor)} para ${ano}`;
+const novoId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+function ler() {
+  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && Array.isArray(s.metas)) return s; } catch (e) {}
+  return null;
+}
+let estado = ler();
+if (!estado) {
+  // Primeira vez: começa com a meta deste arquivo e aproveita o que a versão antiga já tinha marcado.
+  const id = novoId();
+  estado = { metas: [{ id, nome: META_INICIAL.nome || nomePadrao(META_INICIAL.valor, META_INICIAL.ano), valor: META_INICIAL.valor, ano: META_INICIAL.ano, exato: !!META_INICIAL.exato, criada: new Date().toISOString() }], atual: id, depositos: { [id]: {} } };
+  try {
+    const antigo = JSON.parse(localStorage.getItem(`desafio-poupanca-${META_INICIAL.valor}-${META_INICIAL.ano}`) || '[]');
+    const vals = tabela(META_INICIAL.valor, !!META_INICIAL.exato);
+    antigo.forEach((i) => { if (vals[i] !== undefined) estado.depositos[id][i + 1] = { valor: vals[i], data: hojeISO() }; });
+  } catch (e) {}
+}
+let sorteado = null, acao = null;
+
+function salvar() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(estado)); $('status').textContent = $('status').dataset.msg || ''; }
+  catch (e) { $('status').textContent = 'Não foi possível salvar neste navegador. Abra o arquivo no Safari ou no Chrome.'; }
+  $('status').dataset.msg = '';
+}
+const aviso = (t) => { $('status').dataset.msg = t; };
+const metaAtual = () => estado.metas.find((m) => m.id === estado.atual) || estado.metas[estado.metas.length - 1] || null;
+const depositosDe = (m) => estado.depositos[m.id] || (estado.depositos[m.id] = {});
+
+function render() {
+  const m = metaAtual();
+  // Seletor de metas
+  const sel = $('seletor');
+  sel.replaceChildren(...estado.metas.map((x) => new Option(x.nome, x.id)));
+  if (!m) sel.appendChild(new Option('Nenhuma meta ainda', ''));
+  sel.disabled = !m;
+  sel.value = m ? m.id : '';
+  $('acoesApagar').hidden = !m;
+  $('painel').hidden = !m;
+  $('btnCancelarMeta').hidden = !m;
+  if (!m) { $('formMeta').hidden = false; previa(); $('frase').textContent = 'Você ainda não tem meta. Crie a primeira logo abaixo.'; return; }
+
+  const vals = tabela(m.valor, m.exato);
+  const total = soma(vals);
+  const deps = depositosDe(m);
+  const ns = Object.keys(deps).map(Number).filter((n) => n >= 1 && n <= vals.length);
+  const guardado = soma(ns.map((n) => Number(deps[n].valor)));
+  const pct = guardado / total * 100;
+  const hoje = new Date(), ini = new Date(m.ano, 0, 1), fim = new Date(m.ano + 1, 0, 1);
+  const esperado = hoje < ini ? 0 : hoje >= fim ? total : Math.round(total * (hoje - ini) / (fim - ini));
+
+  const fr = $('frase'); fr.replaceChildren();
+  const b = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
+  if (!ns.length) fr.append(b(m.nome), ': nenhum quadradinho riscado ainda. Guarde o valor de um quadradinho e toque nele.');
+  else if (guardado >= total) fr.append(b(m.nome), ': meta alcançada! 🎉 Entraram ', b(brl(guardado)), '.');
+  else fr.append(b(m.nome), ': já entraram ', b(brl(guardado)), ' e faltam ', b(brl(total - guardado)), ' para fechar os ', b(brl(total)), ' da tabela.');
+
+  $('kGuardado').textContent = brl(guardado);
+  $('kBarra').style.width = Math.min(100, pct) + '%';
+  $('kPct').textContent = pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '% da meta';
+  $('kFalta').textContent = brl(Math.max(0, total - guardado));
+  $('kTotal').textContent = `A tabela inteira soma ${brl(total)}`;
+  $('kRiscados').textContent = String(ns.length);
+  $('kRestantes').textContent = `de ${vals.length} · faltam ${vals.length - ns.length}`;
+  $('kEsperado').textContent = brl(esperado);
+  const r = $('kRitmo'); r.className = '';
+  if (hoje < ini) r.textContent = `O ano da meta começa em 1º/01/${m.ano}. Quem começar antes já sai na frente.`;
+  else if (hoje >= fim) r.textContent = 'O ano da meta já terminou.';
+  else if (guardado >= esperado) { r.className = 'frente'; r.textContent = `é o que o ritmo pede até hoje. Você está ${brl(guardado - esperado)} à frente.`; }
+  else { r.className = 'atras'; r.textContent = `é o que o ritmo pede até hoje. Faltam ${brl(esperado - guardado)} para alcançar.`; }
+
+  // Grade
+  const g = $('grade');
+  const chave = `${m.id}|${vals.length}|${m.exato}`;
+  if (g.dataset.chave !== chave) {
+    g.dataset.chave = chave;
+    g.replaceChildren(...vals.map((v, i) => {
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'q'; bt.dataset.n = i + 1; bt.textContent = v;
+      bt.setAttribute('aria-label', `Quadradinho de ${brl(v)}`);
+      return bt;
+    }));
+    const f = document.createElement('div'); f.className = 'fim'; f.style.gridColumn = `span ${10 - (vals.length % 10)}`; f.textContent = 'META ALCANÇADA!';
+    g.appendChild(f);
+  }
+  g.querySelectorAll('button[data-n]').forEach((bt) => {
+    const n = Number(bt.dataset.n);
+    bt.classList.toggle('on', !!deps[n]);
+    bt.setAttribute('aria-pressed', deps[n] ? 'true' : 'false');
+    bt.classList.toggle('sorteado', sorteado === n);
+  });
+  $('sorteio').textContent = sorteado ? `Sorteado: ${brl(vals[sorteado - 1])}. Guarde e toque nele.` : '';
+
+  // Por mês
+  const media = total / 12;
+  const porMes = MESES.map((_, i) => soma(ns.filter((n) => String(deps[n].data).startsWith(`${m.ano}-${String(i + 1).padStart(2, '0')}`)).map((n) => Number(deps[n].valor))));
+  const antes = soma(ns.filter((n) => String(deps[n].data) < `${m.ano}-01-01`).map((n) => Number(deps[n].valor)));
+  const max = Math.max(media, ...porMes) * 1.1;
+  $('legendaMes').textContent = `Linha tracejada: média necessária de ${brl(media)} por mês.` + (antes ? ` Antes de ${m.ano} entraram ${brl(antes)}.` : '');
+  const mesesEl = $('meses');
+  mesesEl.setAttribute('aria-label', `Depósitos por mês em ${m.ano}: ` + porMes.map((v, i) => `${MESES[i]} ${brl(v)}`).join(', '));
+  mesesEl.replaceChildren(...porMes.map((v, i) => {
+    const c = document.createElement('div'); c.className = 'mes'; c.title = `${MESES[i]}/${m.ano}: ${brl(v)}`;
+    const bar = document.createElement('div'); bar.className = 'b'; bar.style.height = `calc((100% - 18px) * ${v / max})`;
+    const l = document.createElement('small'); l.textContent = MESES[i];
+    c.append(bar, l); return c;
+  }));
+  const ref = document.createElement('div'); ref.className = 'ref'; ref.style.bottom = `calc(18px + (100% - 18px) * ${media / max})`;
+  mesesEl.appendChild(ref);
+
+  // Lista
+  const linhas = ns.map((n) => ({ n, ...deps[n] })).sort((a, b) => String(b.data).localeCompare(String(a.data)) || b.n - a.n);
+  const tb = $('lista');
+  if (!linhas.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 3; td.textContent = 'Nenhum depósito nesta meta ainda.'; tr.appendChild(td); tb.replaceChildren(tr); }
+  else tb.replaceChildren(...linhas.map((x) => {
+    const tr = document.createElement('tr');
+    [dataBR(x.data), String(x.n), brl(x.valor)].forEach((t, i) => { const td = document.createElement('td'); td.textContent = t; if (i) td.className = 'n'; tr.appendChild(td); });
+    return tr;
+  }));
+}
+
+function previa() {
+  const valor = Math.round(Number($('fValor').value)), ano = Math.round(Number($('fAno').value)), exato = $('fExato').checked;
+  if (!(valor >= 10 && valor <= 500000 && ano >= 2024 && ano <= 2100)) { $('previa').textContent = 'Digite um valor entre R$ 10 e R$ 500.000 e um ano entre 2024 e 2100.'; return null; }
+  const v = tabela(valor, exato), total = soma(v);
+  $('previa').textContent = `Vai ter ${v.length} quadradinhos, somando ${brl(total)}: cerca de ${brl(total / 12)} por mês ou ${brl(total * 7 / 365)} por semana.`
+    + (exato && v[v.length - 1] !== v.length ? ` O último quadradinho vale ${brl(v[v.length - 1])}.` : '');
+  return { valor, ano, exato };
+}
+
+// Eventos
+$('data').value = hojeISO();
+$('data').addEventListener('blur', () => { if (!($('data').value && $('data').validity.valid)) $('data').value = hojeISO(); });
+$('seletor').addEventListener('change', () => { estado.atual = $('seletor').value; sorteado = null; salvar(); render(); });
+$('btnNova').addEventListener('click', () => { $('confirmar').hidden = true; $('formMeta').hidden = !$('formMeta').hidden; previa(); });
+$('btnCancelarMeta').addEventListener('click', () => { $('formMeta').hidden = true; });
+['fValor', 'fAno', 'fExato'].forEach((id) => $(id).addEventListener('input', previa));
+$('formMeta').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const f = previa(); if (!f) return;
+  const id = novoId();
+  const nome = $('fNome').value.trim() || nomePadrao(f.valor, f.ano);
+  estado.metas.push({ id, nome, valor: f.valor, ano: f.ano, exato: f.exato, criada: new Date().toISOString() });
+  estado.depositos[id] = {}; estado.atual = id; sorteado = null;
+  $('formMeta').hidden = true; $('fNome').value = '';
+  aviso(`Meta criada: ${nome}.`); salvar(); render();
+});
+
+$('grade').addEventListener('click', (ev) => {
+  const bt = ev.target.closest('button[data-n]'); const m = metaAtual();
+  if (!bt || !m) return;
+  const n = Number(bt.dataset.n), deps = depositosDe(m);
+  if (deps[n]) delete deps[n];
+  else { deps[n] = { valor: tabela(m.valor, m.exato)[n - 1], data: $('data').validity.valid && $('data').value ? $('data').value : hojeISO() }; if (sorteado === n) sorteado = null; }
+  salvar(); render();
+});
+$('btnSortear').addEventListener('click', () => {
+  const m = metaAtual(); if (!m) return;
+  const deps = depositosDe(m);
+  const livres = tabela(m.valor, m.exato).map((_, i) => i + 1).filter((n) => !deps[n]);
+  sorteado = livres.length ? livres[Math.floor(Math.random() * livres.length)] : null;
+  render();
+  const bt = $('grade').querySelector(`[data-n="${sorteado}"]`); if (bt) bt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
+
+const qtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+function pedir(a) {
+  const m = metaAtual(); acao = a;
+  const nDaMeta = m ? Object.keys(depositosDe(m)).length : 0;
+  const nTodos = soma(Object.values(estado.depositos).map((d) => Object.keys(d).length));
+  $('confirmaTexto').textContent =
+    a === 'zerar' ? `Zerar "${m.nome}"? Isso apaga ${qtd(nDaMeta, 'depósito', 'depósitos')} e desmarca todos os quadradinhos. A meta continua na lista.` :
+    a === 'apagar' ? `Apagar a meta "${m.nome}" e ${qtd(nDaMeta, 'depósito', 'depósitos')} dela? Não dá para desfazer.` :
+    `Apagar tudo: ${qtd(estado.metas.length, 'meta', 'metas')} e ${qtd(nTodos, 'depósito', 'depósitos')}? Não dá para desfazer.`;
+  $('formMeta').hidden = true; $('confirmar').hidden = false;
+}
+$('btnZerar').addEventListener('click', () => pedir('zerar'));
+$('btnApagar').addEventListener('click', () => pedir('apagar'));
+$('btnTudo').addEventListener('click', () => pedir('tudo'));
+$('btnNao').addEventListener('click', () => { acao = null; $('confirmar').hidden = true; });
+$('btnSim').addEventListener('click', () => {
+  const m = metaAtual();
+  if (acao === 'zerar' && m) { estado.depositos[m.id] = {}; aviso('Meta zerada: todos os quadradinhos desmarcados.'); }
+  else if (acao === 'apagar' && m) { estado.metas = estado.metas.filter((x) => x.id !== m.id); delete estado.depositos[m.id]; estado.atual = estado.metas.length ? estado.metas[estado.metas.length - 1].id : null; aviso('Meta apagada.'); }
+  else if (acao === 'tudo') { estado = { metas: [], atual: null, depositos: {} }; aviso('Tudo apagado. Crie uma nova meta quando quiser.'); }
+  acao = null; sorteado = null; $('confirmar').hidden = true;
+  salvar(); render();
+});
+
+$('btnBackup').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(estado, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `backup-quadradinhos-${hojeISO()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('fRestaurar').addEventListener('change', async () => {
+  const f = $('fRestaurar').files[0]; if (!f) return;
+  try {
+    const s = JSON.parse(await f.text());
+    if (!s || !Array.isArray(s.metas) || typeof s.depositos !== 'object') throw new Error();
+    s.metas = s.metas.filter((m) => m && typeof m.id === 'string' && Number(m.valor) >= 10 && Number(m.valor) <= 500000)
+      .map((m) => ({ id: m.id, nome: String(m.nome || nomePadrao(Number(m.valor), Number(m.ano))), valor: Number(m.valor), ano: Number(m.ano), exato: m.exato === true, criada: String(m.criada || '') }));
+    estado = { metas: s.metas, atual: s.metas.some((m) => m.id === s.atual) ? s.atual : (s.metas[0] || {}).id || null, depositos: s.depositos || {} };
+    aviso('Backup restaurado.'); salvar(); render();
+  } catch (e) { $('status').textContent = 'Esse arquivo não é um backup do desafio.'; }
+  $('fRestaurar').value = '';
+});
+
+salvar();
+render();
+</script>
+</body>
+</html>

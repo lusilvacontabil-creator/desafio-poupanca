@@ -34,7 +34,7 @@ Ritmo da meta de 10 mil em 2027 (365 dias, começa numa sexta-feira): cerca de R
    Ele imprime o resumo (quadradinhos, total, por mês, por semana, por dia) e cria:
    - `desafio_<meta>_<ano>.png`: imagem 1080 × 1350 para mandar no WhatsApp ou Instagram;
    - `desafio_<meta>_<ano>.pdf`: folha A4 com campo para o nome, para imprimir e riscar à caneta;
-   - `desafio_<meta>_<ano>.html`: página que abre no celular. Toca no quadradinho e ela mostra quanto já guardou, quanto falta, a porcentagem e se a pessoa está no ritmo do ano. Tem o botão "Sortear um quadradinho".
+   - `desafio_<meta>_<ano>.html`: página que funciona sozinha no celular (o modelo é `scripts/app.html`). Já abre com a meta pedida e tem as mesmas opções do dashboard: riscar quadradinhos com data, ver o que entrou e quanto falta, ritmo do ano, gráfico por mês, criar outras metas, trocar, zerar, apagar a meta, apagar tudo e fazer backup do progresso.
 3. Olhe a imagem PNG antes de entregar, para ver se os números e a faixa "META ALCANÇADA!" couberam.
 4. Entregue os três arquivos e o resumo em reais, no formato brasileiro (R$ 10.011).
 
@@ -55,6 +55,6 @@ Peça os números já riscados (ou o valor já guardado) e calcule: falta = tota
 
 ## Cuidados
 
-- A página HTML salva o progresso no próprio navegador (localStorage). Não sincroniza entre celulares e some se limparem os dados do navegador. Cada pessoa do grupo marca o seu.
+- A página HTML salva o progresso no próprio navegador (localStorage). Não sincroniza entre celulares e some se limparem os dados do navegador: lembre a pessoa do botão "Baixar backup". Cada pessoa do grupo marca o seu.
 - Não prometa rendimento nem indique aplicação. Se perguntarem onde deixar o dinheiro, diga que é bom conferir taxas e condições atuais direto no banco ou numa fonte oficial, porque isso muda.
 - Não atribua o desafio a uma pessoa ou perfil específico sem a pessoa ter dito de onde veio.

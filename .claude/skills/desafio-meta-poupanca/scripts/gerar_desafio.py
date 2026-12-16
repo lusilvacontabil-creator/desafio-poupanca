@@ -10,8 +10,9 @@ para que a soma seja exatamente a meta.
 Saídas (na pasta --saida):
   desafio_<meta>_<ano>.png   imagem para mandar no WhatsApp (1080 x 1350)
   desafio_<meta>_<ano>.pdf   folha A4 para imprimir e riscar
-  desafio_<meta>_<ano>.html  controle interativo: clica no quadradinho e ele
-                             soma o que já foi guardado (salvo no navegador)
+  desafio_<meta>_<ano>.html  página para o celular: riscar quadradinhos, ver o
+                             que entrou e quanto falta, criar outras metas,
+                             zerar, apagar e fazer backup (salvo no navegador)
 
 Uso:
   python3 gerar_desafio.py --meta 10000 --ano 2027 --saida ./saida
@@ -206,164 +207,16 @@ def gerar_pdf(caminho, meta, ano, valores, info):
 
 
 # ---------------------------------------------------------------- HTML
-HTML = r"""<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITULO__</title>
-<style>
-  :root { --bg:#FAF7F2; --fg:#1F1F1F; --muted:#666; --line:#cfc9c0; --done:#2E7D5B;
-          --accent:#B4535A; --gold:#F5C518; --card:#fff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#17181a; --fg:#ececec; --muted:#a3a3a3; --line:#3a3a3a; --done:#3FA97A;
-            --accent:#E08A90; --card:#222326; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         background:var(--bg); color:var(--fg); }
-  main { max-width: 720px; margin: 0 auto; padding: 20px 14px 40px; }
-  h1 { margin: 0; font-size: 2rem; text-align:center; letter-spacing:.02em; }
-  h2 { margin: 2px 0 16px; text-align:center; color:var(--accent); font-size:1.3rem; }
-  .stats { display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; margin-bottom:12px; }
-  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  .stat b { display:block; font-size:1.3rem; font-variant-numeric: tabular-nums; }
-  .stat span { color:var(--muted); font-size:.85rem; }
-  .bar { height:14px; background:var(--line); border-radius:7px; overflow:hidden; margin:6px 0 4px; }
-  .bar > div { height:100%; background:var(--done); width:0; transition: width .3s; }
-  .ritmo { font-size:.9rem; color:var(--muted); margin-bottom:14px; min-height:1.2em; }
-  .grid { display:grid; grid-template-columns: repeat(10, 1fr); gap:3px; }
-  .cell { aspect-ratio: 1.5; border:1px solid var(--line); background:var(--card); color:var(--fg);
-          border-radius:4px; font: inherit; font-size: clamp(.7rem, 2.6vw, 1rem);
-          font-variant-numeric: tabular-nums; cursor:pointer; padding:0; }
-  .cell.on { background:var(--done); color:#fff; border-color:var(--done); text-decoration: line-through; }
-  .cell.sorteado { outline:3px solid var(--gold); outline-offset:-3px; }
-  .fim { grid-column: span var(--span); background:var(--gold); color:#7A1F1F; font-weight:700;
-         display:flex; align-items:center; justify-content:center; border-radius:4px;
-         font-size: clamp(.6rem, 2.4vw, .95rem); text-align:center; }
-  .acoes { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
-  button.acao { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--line);
-                background:var(--card); color:var(--fg); cursor:pointer; }
-  button.acao.primaria { background:var(--accent); color:#fff; border-color:var(--accent); }
-  #sorteio { font-weight:600; }
-  footer { color:var(--muted); font-size:.85rem; margin-top:18px; line-height:1.45; }
-</style>
-</head>
-<body>
-<main>
-  <h1>__TITULO_META__</h1>
-  <h2>PARA __ANO__</h2>
-
-  <div class="stats">
-    <div class="stat"><b id="guardado">R$ 0</b><span>já guardado</span></div>
-    <div class="stat"><b id="falta">—</b><span>falta</span></div>
-    <div class="stat"><b id="marcados">0</b><span>quadradinhos riscados</span></div>
-    <div class="stat"><b id="pct">0%</b><span>da meta</span></div>
-  </div>
-  <div class="bar"><div id="barra"></div></div>
-  <div class="ritmo" id="ritmo"></div>
-
-  <div class="acoes">
-    <button class="acao primaria" id="btnSortear">🎲 Sortear um quadradinho</button>
-    <button class="acao" id="btnZerar">Recomeçar</button>
-  </div>
-  <div id="sorteio" aria-live="polite"></div>
-
-  <div class="grid" id="grid"></div>
-
-  <footer>
-    Toque no quadradinho depois de guardar o valor dele; toque de novo para desmarcar.
-    Fica salvo neste aparelho e neste navegador (não sincroniza entre celulares).
-    __N__ quadradinhos somam __TOTAL__ — em média __MES__ por mês ou __SEMANA__ por semana.
-  </footer>
-</main>
-<script>
-const VALORES = __VALORES__;
-const META = __META__, ANO = __ANO__, TOTAL = VALORES.reduce((a,b)=>a+b,0);
-const CHAVE = "desafio-poupanca-" + META + "-" + ANO;
-const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL", maximumFractionDigits:0});
-let marcados = new Set(JSON.parse(localStorage.getItem(CHAVE) || "[]"));
-
-const grid = document.getElementById("grid");
-VALORES.forEach((v, i) => {
-  const b = document.createElement("button");
-  b.className = "cell"; b.textContent = v; b.dataset.i = i;
-  b.setAttribute("aria-label", "Quadradinho " + v + " reais");
-  b.onclick = () => { marcados.has(i) ? marcados.delete(i) : marcados.add(i); salvar(); };
-  grid.appendChild(b);
-});
-const resto = 10 - (VALORES.length % 10);
-const fim = document.createElement("div");
-fim.className = "fim"; fim.style.setProperty("--span", resto); fim.textContent = "META ALCANÇADA!";
-grid.appendChild(fim);
-
-function salvar() { localStorage.setItem(CHAVE, JSON.stringify([...marcados])); render(); }
-
-function render() {
-  let guardado = 0;
-  document.querySelectorAll(".cell").forEach(b => {
-    const on = marcados.has(+b.dataset.i);
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-pressed", on);
-    if (on) guardado += VALORES[+b.dataset.i];
-  });
-  const pct = Math.min(100, guardado / TOTAL * 100);
-  document.getElementById("guardado").textContent = brl(guardado);
-  document.getElementById("falta").textContent = guardado >= TOTAL ? "🎉 nada!" : brl(TOTAL - guardado);
-  document.getElementById("marcados").textContent = marcados.size + " de " + VALORES.length;
-  document.getElementById("pct").textContent = pct.toFixed(1).replace(".", ",") + "%";
-  document.getElementById("barra").style.width = pct + "%";
-
-  const hoje = new Date(), ini = new Date(ANO, 0, 1), fimAno = new Date(ANO + 1, 0, 1);
-  const r = document.getElementById("ritmo");
-  if (hoje < ini) {
-    const dias = Math.ceil((ini - hoje) / 864e5);
-    r.textContent = "O desafio começa em 1º/01/" + ANO + " (faltam " + dias + " dias). Dá pra começar antes, se quiser!";
-  } else if (hoje >= fimAno) {
-    r.textContent = guardado >= TOTAL ? "Meta de " + ANO + " cumprida! 🎉" : "O ano acabou — faltaram " + brl(TOTAL - guardado) + ".";
-  } else {
-    const esperado = TOTAL * (hoje - ini) / (fimAno - ini);
-    const dif = guardado - esperado;
-    r.textContent = "Para estar no ritmo hoje: " + brl(esperado) + ". " +
-      (dif >= 0 ? "Você está " + brl(dif) + " à frente do ritmo 💪" : "Faltam " + brl(-dif) + " pra alcançar o ritmo.");
-  }
-}
-
-document.getElementById("btnSortear").onclick = () => {
-  document.querySelectorAll(".sorteado").forEach(e => e.classList.remove("sorteado"));
-  const livres = VALORES.map((_, i) => i).filter(i => !marcados.has(i));
-  const s = document.getElementById("sorteio");
-  if (!livres.length) { s.textContent = "Todos riscados! 🎉"; return; }
-  const i = livres[Math.floor(Math.random() * livres.length)];
-  const el = grid.querySelector('[data-i="' + i + '"]');
-  el.classList.add("sorteado"); el.scrollIntoView({block:"center", behavior:"smooth"});
-  s.textContent = "Sorteado: " + brl(VALORES[i]) + " — guarde e toque no quadradinho.";
-};
-document.getElementById("btnZerar").onclick = () => {
-  if (confirm("Desmarcar todos os quadradinhos?")) { marcados.clear(); salvar(); }
-};
-render();
-</script>
-</body>
-</html>
-"""
-
-
-def gerar_html(caminho, meta, ano, valores, info):
-    t = titulo_meta(meta)
-    html = (
-        HTML.replace("__TITULO__", f"{t.title()} para {ano}")
-        .replace("__TITULO_META__", t)
-        .replace("__ANO__", str(ano))
-        .replace("__VALORES__", json.dumps(valores))
-        .replace("__META__", str(meta))
-        .replace("__N__", str(info["quadradinhos"]))
-        .replace("__TOTAL__", brl(info["total"]))
-        .replace("__MES__", brl(info["por_mes"]))
-        .replace("__SEMANA__", brl(info["por_semana"]))
-    )
+# A página fica em app.html, ao lado deste script. Ela já vem com a meta pedida
+# e permite criar outras metas, trocar, zerar, apagar e fazer backup.
+def gerar_html(caminho, meta, ano, valores, info, exato=False):
+    modelo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.html")
+    with open(modelo, encoding="utf-8") as f:
+        html = f.read()
+    inicial = {"nome": "", "valor": meta, "ano": ano, "exato": exato}  # nome vazio: a página monta "Meta 10 mil para 2027"
+    dados = json.dumps(inicial, ensure_ascii=False).replace("<", "\\u003c")
     with open(caminho, "w", encoding="utf-8") as f:
-        f.write(html)
+        f.write(html.replace("__META_INICIAL__", dados))
 
 
 # ---------------------------------------------------------------- main
@@ -385,7 +238,7 @@ def main():
 
     gerar_png(base + ".png", a.meta, a.ano, valores, info)
     gerar_pdf(base + ".pdf", a.meta, a.ano, valores, info)
-    gerar_html(base + ".html", a.meta, a.ano, valores, info)
+    gerar_html(base + ".html", a.meta, a.ano, valores, info, a.exato)
 
     print(json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in info.items()},
                      ensure_ascii=False, indent=2))
