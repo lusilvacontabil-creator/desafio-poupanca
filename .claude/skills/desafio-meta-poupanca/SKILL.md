@@ -35,6 +35,7 @@ Ritmo da meta de 10 mil em 2027 (365 dias, começa numa sexta-feira): cerca de R
    - `desafio_<meta>_<ano>.png`: imagem 1080 × 1350 para mandar no WhatsApp ou Instagram;
    - `desafio_<meta>_<ano>.pdf`: folha A4 com campo para o nome, para imprimir e riscar à caneta;
    - `desafio_<meta>_<ano>.html`: página que funciona sozinha no celular (o modelo é `scripts/app.html`). Já abre com a meta pedida e tem as mesmas opções do dashboard: riscar quadradinhos com data, ver o que entrou e quanto falta, ritmo do ano, gráfico por mês, criar outras metas, trocar, zerar, apagar a meta, apagar tudo, fazer backup do progresso e compartilhar ou salvar em PDF e Excel (o código de exportar está em `scripts/exportar.js` e entra dentro da página).
+   Com `--site docs` ele também monta o site para link (index.html, icon.png e .nojekyll em `docs/`), que o GitHub Pages publica em https://lusilvacontabil-creator.github.io/desafio-poupanca/ (o Pages precisa estar ligado em Settings > Pages, branch main, pasta /docs). Esse é o jeito que funciona bem no iPhone: no Safari, "Adicionar à Tela de Início" vira um app.
 3. Olhe a imagem PNG antes de entregar, para ver se os números e a faixa "META ALCANÇADA!" couberam.
 4. Entregue os três arquivos e o resumo em reais, no formato brasileiro (R$ 10.011).
 

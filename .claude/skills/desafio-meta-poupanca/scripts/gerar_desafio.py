@@ -222,6 +222,31 @@ def gerar_html(caminho, meta, ano, valores, info, exato=False):
         f.write(html.replace("__META_INICIAL__", dados))
 
 
+# ---------------------------------------------------------------- site
+def gerar_icone(caminho):
+    """Ícone da tela de início: grade de quadradinhos, alguns riscados."""
+    T = 180
+    img = Image.new("RGB", (T, T), "#B4535A")
+    d = ImageDraw.Draw(img)
+    m, g, n = 30, 8, 3
+    lado = (T - 2 * m - (n - 1) * g) / n
+    riscados = {0, 2, 4, 5}
+    for i in range(n * n):
+        r, c = divmod(i, n)
+        x0, y0 = m + c * (lado + g), m + r * (lado + g)
+        cor = "#2E7D5B" if i in riscados else "#FAF7F2"
+        d.rounded_rectangle([x0, y0, x0 + lado, y0 + lado], radius=8, fill=cor)
+    img.save(caminho, optimize=True)
+
+
+def gerar_site(pasta, meta, ano, valores, info, exato=False):
+    os.makedirs(pasta, exist_ok=True)
+    gerar_html(os.path.join(pasta, "index.html"), meta, ano, valores, info, exato)
+    gerar_icone(os.path.join(pasta, "icon.png"))
+    open(os.path.join(pasta, ".nojekyll"), "w").close()
+    print(os.path.join(pasta, "index.html"))
+
+
 # ---------------------------------------------------------------- main
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -230,6 +255,8 @@ def main():
     p.add_argument("--exato", action="store_true",
                    help="ajusta o último quadradinho para fechar exatamente na meta")
     p.add_argument("--saida", default=".", help="pasta de saída")
+    p.add_argument("--site", metavar="PASTA",
+                   help="também monta o site para link (GitHub Pages): index.html, icon.png e .nojekyll nesta pasta")
     a = p.parse_args()
 
     if a.meta < 10:
@@ -242,6 +269,9 @@ def main():
     gerar_png(base + ".png", a.meta, a.ano, valores, info)
     gerar_pdf(base + ".pdf", a.meta, a.ano, valores, info)
     gerar_html(base + ".html", a.meta, a.ano, valores, info, a.exato)
+
+    if a.site:
+        gerar_site(a.site, a.meta, a.ano, valores, info, a.exato)
 
     print(json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in info.items()},
                      ensure_ascii=False, indent=2))

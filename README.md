@@ -7,6 +7,7 @@ Metas de poupança no formato "quadradinhos numerados": cada quadradinho vale o 
 | Pasta | O que tem |
 |---|---|
 | `dashboard/` | Código do dashboard "Desafio dos quadradinhos" no Claude ([abrir](https://claude.ai/artifact/AeThVWk7SVgx4ZQNeCkwrb)): criar metas, riscar quadradinhos, ver o que entrou e quanto falta, zerar, apagar, compartilhar e salvar em PDF e Excel |
+| `docs/` | Site do desafio para abrir por link no celular (GitHub Pages): https://lusilvacontabil-creator.github.io/desafio-poupanca/ |
 | `metas/` | Meta de 10 mil para 2027: imagem para o WhatsApp, folha A4 em PDF e página que funciona sozinha no celular (cria outras metas, zera, apaga, faz backup e compartilha ou salva em PDF e Excel) |
 | `.claude/skills/desafio-meta-poupanca/` | Skill do Claude Code que monta o desafio para qualquer meta e ano |
 
@@ -29,3 +30,13 @@ python3 .claude/skills/desafio-meta-poupanca/scripts/gerar_desafio.py --meta 200
 ```
 
 Precisa de Python com Pillow e reportlab. Cria o PNG, o PDF e o HTML em `metas/`. Acrescente `--exato` para fechar no valor exato.
+
+## Link para o celular (GitHub Pages)
+
+A pasta `docs/` é a mesma página do desafio, pronta para virar site. Para ligar (uma vez só):
+
+1. No GitHub, abra o repositório > **Settings** > **General** > **Danger Zone** > **Change visibility** > **Public**. No plano gratuito, o GitHub Pages só funciona com o repositório público. O que fica público é o código e os arquivos de exemplo; o progresso de cada pessoa fica só no celular dela.
+2. **Settings** > **Pages** > em *Build and deployment*, escolha **Deploy from a branch**, branch **main**, pasta **/docs** e **Save**.
+3. Em um ou dois minutos o site fica em https://lusilvacontabil-creator.github.io/desafio-poupanca/
+
+Para refazer o site depois de mudar a página: `python3 .claude/skills/desafio-meta-poupanca/scripts/gerar_desafio.py --saida metas --site docs`
