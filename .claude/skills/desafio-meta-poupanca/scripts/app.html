@@ -141,6 +141,21 @@
     </section>
   </div>
 
+  <section class="card" id="exportar">
+    <h2>Compartilhar e salvar</h2>
+    <p class="nota" style="margin-top:0">O PDF tem o resumo, a tabela de quadradinhos, os meses e a lista do que entrou. O Excel tem as abas Resumo, Depósitos, Quadradinhos e Por mês.</p>
+    <div class="linha">
+      <button type="button" class="principal" id="btnWhats">Enviar resumo no WhatsApp</button>
+      <button type="button" id="btnCompPdf">Compartilhar PDF</button>
+      <button type="button" id="btnCompXlsx">Compartilhar Excel</button>
+    </div>
+    <div class="linha">
+      <button type="button" id="btnPdf">Salvar PDF</button>
+      <button type="button" id="btnXlsx">Salvar Excel</button>
+    </div>
+    <p class="nota" id="statusExport" aria-live="polite"></p>
+  </section>
+
   <section class="card">
     <h2>Backup</h2>
     <p class="nota" style="margin-top:0">O progresso fica salvo só neste aparelho e neste navegador. Baixe um backup de vez em quando; para passar para outro celular, restaure o arquivo lá.</p>
@@ -153,6 +168,7 @@
   <footer>Cada quadradinho vale o próprio número em reais. A tabela vai de 1 até o número em que a soma alcança a meta.</footer>
 </main>
 
+<script>/*__EXPORTAR__*/</script>
 <script>
 const META_INICIAL = __META_INICIAL__;
 const CHAVE = 'desafio-quadradinhos-v1';
@@ -207,6 +223,7 @@ function render() {
   sel.value = m ? m.id : '';
   $('acoesApagar').hidden = !m;
   $('painel').hidden = !m;
+  $('exportar').hidden = !m;
   $('btnCancelarMeta').hidden = !m;
   if (!m) { $('formMeta').hidden = false; previa(); $('frase').textContent = 'Você ainda não tem meta. Crie a primeira logo abaixo.'; return; }
 
@@ -376,6 +393,46 @@ $('fRestaurar').addEventListener('change', async () => {
   } catch (e) { $('status').textContent = 'Esse arquivo não é um backup do desafio.'; }
   $('fRestaurar').value = '';
 });
+
+// Compartilhar e salvar
+const TIPOS = { pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+function dadosAtuais() {
+  const m = metaAtual(); if (!m) return null;
+  const deps = depositosDe(m), vals = tabela(m.valor, m.exato);
+  return { nome: m.nome, ano: m.ano, valor: m.valor, valores: vals,
+    depositos: Object.keys(deps).map(Number).filter((n) => n >= 1 && n <= vals.length).map((n) => ({ n, valor: deps[n].valor, data: deps[n].data })) };
+}
+function arquivo(tipo) {
+  const d = dadosAtuais(); if (!d) return null;
+  const bytes = tipo === 'pdf' ? Exportar.pdf(d) : Exportar.xlsx(d);
+  return new File([bytes], Exportar.nomeArquivo(d, tipo), { type: TIPOS[tipo] });
+}
+function baixar(f) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const msgExport = (t) => { $('statusExport').textContent = t; };
+async function compartilhar(tipo) {
+  const f = arquivo(tipo); if (!f) return;
+  const d = dadosAtuais();
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], title: d.nome, text: Exportar.texto(d) }); msgExport(''); }
+    catch (e) { if (e && e.name !== 'AbortError') msgExport('Não deu para compartilhar. Use "Salvar" e envie o arquivo pelo app que quiser.'); }
+  } else {
+    baixar(f);
+    msgExport(`Este navegador não envia arquivos direto, então o ${tipo === 'pdf' ? 'PDF' : 'Excel'} foi salvo. Envie pelo WhatsApp como documento.`);
+  }
+}
+$('btnWhats').addEventListener('click', () => {
+  const d = dadosAtuais(); if (!d) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(Exportar.texto(d)), '_blank');
+});
+$('btnCompPdf').addEventListener('click', () => compartilhar('pdf'));
+$('btnCompXlsx').addEventListener('click', () => compartilhar('xlsx'));
+$('btnPdf').addEventListener('click', () => { const f = arquivo('pdf'); if (f) { baixar(f); msgExport(`PDF salvo: ${f.name}`); } });
+$('btnXlsx').addEventListener('click', () => { const f = arquivo('xlsx'); if (f) { baixar(f); msgExport(`Excel salvo: ${f.name}`); } });
 
 salvar();
 render();

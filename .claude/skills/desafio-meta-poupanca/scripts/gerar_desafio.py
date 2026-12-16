@@ -208,13 +208,16 @@ def gerar_pdf(caminho, meta, ano, valores, info):
 
 # ---------------------------------------------------------------- HTML
 # A página fica em app.html, ao lado deste script. Ela já vem com a meta pedida
-# e permite criar outras metas, trocar, zerar, apagar e fazer backup.
+# e permite criar outras metas, trocar, zerar, apagar, fazer backup e
+# compartilhar ou salvar em PDF e Excel (exportar.js entra dentro da página).
 def gerar_html(caminho, meta, ano, valores, info, exato=False):
     modelo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.html")
     with open(modelo, encoding="utf-8") as f:
         html = f.read()
     inicial = {"nome": "", "valor": meta, "ano": ano, "exato": exato}  # nome vazio: a página monta "Meta 10 mil para 2027"
     dados = json.dumps(inicial, ensure_ascii=False).replace("<", "\\u003c")
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "exportar.js"), encoding="utf-8") as f:
+        html = html.replace("/*__EXPORTAR__*/", f.read())
     with open(caminho, "w", encoding="utf-8") as f:
         f.write(html.replace("__META_INICIAL__", dados))
 

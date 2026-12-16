@@ -34,7 +34,7 @@ Ritmo da meta de 10 mil em 2027 (365 dias, começa numa sexta-feira): cerca de R
    Ele imprime o resumo (quadradinhos, total, por mês, por semana, por dia) e cria:
    - `desafio_<meta>_<ano>.png`: imagem 1080 × 1350 para mandar no WhatsApp ou Instagram;
    - `desafio_<meta>_<ano>.pdf`: folha A4 com campo para o nome, para imprimir e riscar à caneta;
-   - `desafio_<meta>_<ano>.html`: página que funciona sozinha no celular (o modelo é `scripts/app.html`). Já abre com a meta pedida e tem as mesmas opções do dashboard: riscar quadradinhos com data, ver o que entrou e quanto falta, ritmo do ano, gráfico por mês, criar outras metas, trocar, zerar, apagar a meta, apagar tudo e fazer backup do progresso.
+   - `desafio_<meta>_<ano>.html`: página que funciona sozinha no celular (o modelo é `scripts/app.html`). Já abre com a meta pedida e tem as mesmas opções do dashboard: riscar quadradinhos com data, ver o que entrou e quanto falta, ritmo do ano, gráfico por mês, criar outras metas, trocar, zerar, apagar a meta, apagar tudo, fazer backup do progresso e compartilhar ou salvar em PDF e Excel (o código de exportar está em `scripts/exportar.js` e entra dentro da página).
 3. Olhe a imagem PNG antes de entregar, para ver se os números e a faixa "META ALCANÇADA!" couberam.
 4. Entregue os três arquivos e o resumo em reais, no formato brasileiro (R$ 10.011).
 
@@ -45,9 +45,12 @@ O dashboard "Desafio dos quadradinhos" fica no Claude: https://claude.ai/artifac
 - cria quantas metas quiser (nome, valor de R$ 10 a R$ 500.000, ano e, se quiser, fechar no valor exato). Os quadradinhos se montam conforme a meta, com a mesma conta deste guia;
 - troca a meta em uso na lista "Meta em uso";
 - risca os quadradinhos com a data do depósito e vê quanto já entrou, quanto falta, a % da meta, o ritmo esperado até hoje, o gráfico do acumulado no ano, o gráfico por mês contra a média necessária e a lista dos depósitos;
-- zera a meta em uso (apaga os depósitos dela), apaga a meta em uso ou apaga tudo. Tudo pede confirmação antes.
+- zera a meta em uso (apaga os depósitos dela), apaga a meta em uso ou apaga tudo. Tudo pede confirmação antes;
+- envia o resumo pelo WhatsApp e baixa a meta em PDF ou Excel (no app do Claude no celular, abre o menu de compartilhar). A página carrega `dashboard/exportar.js`, cópia de `scripts/exportar.js`: ao mudar um, copie para o outro.
 
 Cada pessoa que abre vê e mexe só nas próprias metas e depósitos.
+
+O PDF tem o resumo, a tabela de quadradinhos (riscados em verde), os meses e a lista do que entrou. O Excel tem as abas Resumo (com fórmulas), Depósitos, Quadradinhos e Por mês.
 
 ## Se a pessoa perguntar "quanto falta?"
 

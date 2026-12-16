@@ -6,8 +6,8 @@ Metas de poupança no formato "quadradinhos numerados": cada quadradinho vale o 
 
 | Pasta | O que tem |
 |---|---|
-| `dashboard/` | Código do dashboard "Desafio dos quadradinhos" no Claude ([abrir](https://claude.ai/artifact/AeThVWk7SVgx4ZQNeCkwrb)): criar metas, riscar quadradinhos, ver o que entrou e quanto falta, zerar e apagar |
-| `metas/` | Meta de 10 mil para 2027: imagem para o WhatsApp, folha A4 em PDF e página que funciona sozinha no celular (cria outras metas, zera, apaga e faz backup) |
+| `dashboard/` | Código do dashboard "Desafio dos quadradinhos" no Claude ([abrir](https://claude.ai/artifact/AeThVWk7SVgx4ZQNeCkwrb)): criar metas, riscar quadradinhos, ver o que entrou e quanto falta, zerar, apagar, compartilhar e salvar em PDF e Excel |
+| `metas/` | Meta de 10 mil para 2027: imagem para o WhatsApp, folha A4 em PDF e página que funciona sozinha no celular (cria outras metas, zera, apaga, faz backup e compartilha ou salva em PDF e Excel) |
 | `.claude/skills/desafio-meta-poupanca/` | Skill do Claude Code que monta o desafio para qualquer meta e ano |
 
 ## Como a tabela é montada

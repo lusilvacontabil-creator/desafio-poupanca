@@ -61,6 +61,7 @@
   .mt-tabela th, .mt-tabela td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: left; }
   .mt-tabela th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); position: sticky; top: 0; background: var(--color-panel); }
   .mt-tabela .mt-num { text-align: right; }
+  .mt-link { text-decoration: none; display: inline-block; }
   .mt-dois { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
 </style>
 
@@ -173,6 +174,17 @@
       </section>
     </div>
 
+    <section class="mt-card" id="compartilhar">
+      <h2>Compartilhar e salvar</h2>
+      <p class="mt-ajuda">O PDF tem o resumo, a tabela de quadradinhos, os meses e a lista do que entrou. O Excel tem as abas Resumo, Depósitos, Quadradinhos e Por mês. No app do Claude no celular, os botões abrem o menu de compartilhar; no computador, salvam o arquivo.</p>
+      <div class="mt-linha" style="margin-top: var(--cds-gap-sm)">
+        <a class="mt-btn mt-btn-principal mt-link" data-draw="link-whats" target="_blank" rel="noopener noreferrer">Enviar resumo no WhatsApp</a>
+        <button class="mt-btn" type="button" id="btn-pdf">PDF</button>
+        <button class="mt-btn" type="button" id="btn-xlsx">Excel</button>
+      </div>
+      <p class="mt-status" data-draw="status-export" aria-live="polite"></p>
+    </section>
+
     <section class="mt-card" id="depositos">
       <h2>O que entrou</h2>
       <div class="mt-tabela-wrap">
@@ -185,6 +197,7 @@
   </div>
 </div>
 
+<script src="exportar.js"></script>
 <script>
   // Funções comuns aos outros scripts.
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -582,6 +595,42 @@
       return tr;
     }));
   });
+</script>
+
+<script>
+  // Compartilhar e salvar em PDF e Excel.
+  const { tabela } = window.MT;
+  const meta = window.MT.meta;
+  const dadosAtuais = () => {
+    const m = meta(), d = dash.data('depositos');
+    if (!m || d.status !== 'ok') return null;
+    return { nome: m.nome, ano: m.ano, valor: m.valor, valores: tabela(m.valor, m.exato),
+      depositos: d.data.filter((r) => r.meta === m.id).map((r) => ({ n: Number(r.quadradinho), valor: Number(r.valor), data: String(r.data) })) };
+  };
+  const msg = (t) => { window.MT.msgExport = t; dash.draw('status-export'); };
+  dash.draw('status-export', (el) => { el.textContent = window.MT.msgExport || ''; });
+  dash.draw('link-whats', (el) => {
+    const d = dadosAtuais();
+    if (d && window.Exportar) el.href = 'https://wa.me/?text=' + encodeURIComponent(window.Exportar.texto(d));
+    else el.removeAttribute('href');
+  });
+
+  async function salvarArquivo(tipo) {
+    const d = dadosAtuais();
+    if (!d || !window.Exportar) { msg('Espere os dados carregarem e tente de novo.'); return; }
+    const dl = await claude.use('downloads');
+    if (!dl) { msg('Este aparelho não permite salvar arquivos por aqui.'); return; }
+    const bytes = tipo === 'pdf' ? window.Exportar.pdf(d) : window.Exportar.xlsx(d);
+    try {
+      await dl.save({ filename: window.Exportar.nomeArquivo(d, tipo), data: bytes });
+      msg(tipo === 'pdf' ? 'PDF pronto.' : 'Excel pronto.');
+    } catch (e) {
+      const c = e && e.code;
+      msg(c === 'declined' ? 'Cancelado.' : c === 'rate_limited' ? 'Já tem um arquivo esperando confirmação. Responda a ele e tente de novo.' : 'Não foi possível salvar o arquivo aqui.');
+    }
+  }
+  document.querySelectorAll('#btn-pdf').forEach((b) => b.addEventListener('click', () => salvarArquivo('pdf')));
+  document.querySelectorAll('#btn-xlsx').forEach((b) => b.addEventListener('click', () => salvarArquivo('xlsx')));
 </script>
 
 <script>
