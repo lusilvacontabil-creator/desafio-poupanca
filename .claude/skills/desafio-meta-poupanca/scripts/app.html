@@ -73,6 +73,7 @@
   <header>
     <h1>Desafio dos quadradinhos</h1>
     <p class="lead" id="frase"></p>
+    <p class="card" id="semJs" style="margin-top:12px; border-color: var(--accent)"><b>A tabela não apareceu?</b> A pré-visualização do WhatsApp e do app Arquivos não roda esta página. Abra pelo link https://lusilvacontabil-creator.github.io/desafio-poupanca/ no Safari ou no Chrome.</p>
   </header>
 
   <section class="card">
@@ -441,6 +442,7 @@ $('btnCompXlsx').addEventListener('click', () => compartilhar('xlsx'));
 $('btnPdf').addEventListener('click', () => { const f = arquivo('pdf'); if (f) { baixar(f); msgExport(`PDF salvo: ${f.name}`); } });
 $('btnXlsx').addEventListener('click', () => { const f = arquivo('xlsx'); if (f) { baixar(f); msgExport(`Excel salvo: ${f.name}`); } });
 
+$('semJs').hidden = true;
 salvar();
 render();
 </script>
